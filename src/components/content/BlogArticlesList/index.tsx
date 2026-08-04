@@ -26,11 +26,22 @@ const BlogArticlesList: React.FC<BlogArticlesListProps> = ({
   containerLayout = 'grid',
   sectionClassName = '',
 }) => {
-  const { data, loading } = useBlogPosts(limit);
+  const { data, loading, error } = useBlogPosts(limit);
   const actualDisplayCount = displayCount ?? limit;
 
   if (loading) {
     return null;
+  }
+
+  if (error || !Array.isArray(data) || data.length === 0) {
+    return (
+      <section className={sectionClassName}>
+        <SectionHeader title={title} textColor={titleColor} />
+        <p className="my-4 text-center text-gray-600 dark:text-gray-400">
+          Articles are temporarily unavailable.
+        </p>
+      </section>
+    );
   }
 
   const containerClasses =
@@ -43,10 +54,10 @@ const BlogArticlesList: React.FC<BlogArticlesListProps> = ({
         {data.slice(0, actualDisplayCount).map((card, index) => (
           <ArticleCard
             key={card.id}
-            title={card.title.rendered}
-            author_link={card.author_info.author_link}
-            display_name={card.author_info.display_name}
-            subtitle={card.excerpt.rendered}
+            title={card?.title?.rendered ?? ''}
+            author_link={card?.author_info?.author_link ?? '#'}
+            display_name={card?.author_info?.display_name ?? ''}
+            subtitle={card?.excerpt?.rendered ?? ''}
             date={card.wbDate}
             imgSrc={card.jetpack_featured_media_url}
             path={card.link}
@@ -56,7 +67,7 @@ const BlogArticlesList: React.FC<BlogArticlesListProps> = ({
         ))}
       </div>
       {showFooter && footerText && (
-        <p className="ml-2l text-center 2xl:text-start">
+        <p className="ml-2 text-center 2xl:text-start">
           {footerText}{' '}
           <a
             href="https://blog.podman.io"
